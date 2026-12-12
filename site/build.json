@@ -1,6 +1,6 @@
 {
-  "wasm_bytes": 1457286,
-  "wasm_gzip_bytes": 449940,
+  "wasm_bytes": 1417633,
+  "wasm_gzip_bytes": 431928,
   "spinel": "ed262c00",
-  "ruby_lines_added": 59
+  "ruby_lines_added": 64
 }

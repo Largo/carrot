@@ -4,7 +4,7 @@
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
 const path = require('path');
-const site = path.join(__dirname, '../site');
+const site = process.env.SITE || path.join(__dirname, '../site');
 (async () => {
   const port = 8900 + Math.floor(Math.random() * 90);
   const server = spawn('python3', [path.join(__dirname, 'serve.py'), site, String(port)], { stdio: 'inherit' });

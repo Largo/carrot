@@ -19,7 +19,7 @@
   const benchFrames = Number(params.get('bench') || 0);
   const warmup = Number(params.get('warmup') || 120);
   if (benchFrames) { limited = false; limitBox.checked = false; }
-  let totalFrames = 0, benchStart = 0;
+  let totalFrames = 0, benchStart = 0, waited = 0, waitedAtStart = 0, yields = 0, yieldsAtStart = 0;
 
   // ---- meter
   let meterFrames = 0, meterStart = performance.now();
@@ -53,9 +53,9 @@
       totalFrames++;
       meter(now);
       if (benchFrames) {
-        if (totalFrames === warmup) benchStart = now;
+        if (totalFrames === warmup) { benchStart = now; waitedAtStart = waited; yieldsAtStart = yields; }
         if (totalFrames === warmup + benchFrames) {
-          window.carrotBench = { frames: benchFrames, ms: now - benchStart, fps: benchFrames * 1000 / (now - benchStart) };
+          window.carrotBench = { frames: benchFrames, ms: now - benchStart, fps: benchFrames * 1000 / (now - benchStart), waitMs: waited - waitedAtStart, yields: yields - yieldsAtStart };
           console.log('bench ' + JSON.stringify(window.carrotBench));
         }
       }
@@ -63,6 +63,8 @@
       return limited || now - lastYield >= 16 ? 1 : 0;
     },
     async carrotWait() {
+      const t0 = performance.now();
+      yields++;
       draw();
       if (limited) {
         // the next display frame at or after the time this frame is due: 60 a second on any refresh rate
@@ -75,6 +77,7 @@
         nextDue = performance.now();
       }
       lastYield = performance.now();
+      waited += lastYield - t0;
     },
     carrotPad() { return keys | gamepads(); },
   };
@@ -112,7 +115,7 @@
   const out = [];
   createCarrot({
     ...hooks,
-    arguments: benchmarkOnly ? [] : ['--web'],
+    arguments: (benchmarkOnly ? [] : ['--web']).concat(params.get('args') ? params.get('args').split(',') : []),
     print: (line) => { out.push(line); console.log(line); if (benchmarkOnly) status.textContent = out.join('\n'); },
     printErr: (line) => console.warn(line),
   }).then((m) => { module = m; });
