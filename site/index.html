@@ -40,16 +40,21 @@
 
   <section class="about">
     <h2>What changed for the browser</h2>
-    <p>Nothing in the emulator. optcarrot's own <code>tools/pack-for-spinel.rb</code> makes one Ruby file;
-    this project adds a video driver and an input driver (about 60 lines of Ruby, calling three C functions through
-    Spinel's <code>ffi_func</code>) and picks them in <code>Driver.load</code>. The PPU still runs in a Ruby
-    <code>Fiber</code>: on WebAssembly each Fiber is a stack that the engine suspends with JSPI
-    (JavaScript Promise Integration), as in <a href="https://largo.github.io/rubyos/">RubyOS</a>.
+    <p>One line of the emulator. optcarrot's own <code>tools/pack-for-spinel.rb</code> makes one Ruby file;
+    this build changes <code>FOREVER_CLOCK</code> from <code>0xffffffff</code> to <code>0x3fffffff</code>, because
+    Spinel's Integer is 32 bits wide on wasm32 and the old value would read as -1. Everything else is added:
+    a video driver and an input driver (63 lines of Ruby code, calling three C functions through Spinel's
+    <code>ffi_func</code>), which <code>Driver.load</code> now creates. The full diff is
+    <a href="browser.diff">browser.diff</a>.</p>
+    <p>The PPU still runs in a Ruby <code>Fiber</code>: on WebAssembly each Fiber is a stack that the engine
+    suspends with JSPI (JavaScript Promise Integration), as in <a href="https://largo.github.io/rubyos/">RubyOS</a>.
     Each frame, the video driver writes 61,440 pixels and then waits for the display, again through JSPI,
     so optcarrot's main loop stays the plain loop it is on the PC.</p>
-    <p>Prior art: <a href="https://github.com/sacckey/rubyboy">Rubyboy</a>, sacckey's Game Boy emulator in Ruby,
-    also has a Spinel build. The game is <em>Lan Master</em>, the public-domain ROM that ships with optcarrot.
-    Needs a browser with JSPI (Chrome or Edge 137+, Firefox 139+ with the flag; not Safari yet).</p>
+    <p>Prior art: <a href="https://kateinoigakukun.github.io/optcarrot.wasm/">optcarrot.wasm</a> by Yuta Saito
+    (2022) runs optcarrot on CRuby itself compiled to WebAssembly (ruby.wasm); this page has no interpreter.
+    <a href="https://sacckey.github.io/rubyboy/spinel/">Rubyboy</a>, sacckey's Game Boy emulator in Ruby,
+    has a Spinel-compiled WebAssembly build too. The game is <em>Lan Master</em>, the public-domain ROM
+    (PD2011 Shiru) that ships with optcarrot. Needs a browser with JSPI, such as Chrome or Edge 137 or newer.</p>
   </section>
 </main>
 <script src="carrot.js"></script>
