@@ -1,0 +1,30 @@
+{
+  "rows": [
+    {
+      "label": "Spinel, native x86-64",
+      "kind": "spinel",
+      "fps": 1052.2322243978865,
+      "detail": "Spinel ed262c00, gcc -O2"
+    },
+    {
+      "label": "Spinel, wasm in Chromium",
+      "kind": "spinel",
+      "fps": 412.84403669724696,
+      "detail": "this page's carrot.wasm (wasm32), headless Chromium 148.0.7778.96"
+    },
+    {
+      "label": "CRuby 4.0 + YJIT",
+      "kind": "cruby",
+      "fps": 163.23333456570407,
+      "detail": "ruby --yjit, ruby 4.0.10"
+    },
+    {
+      "label": "CRuby 4.0",
+      "kind": "cruby",
+      "fps": 41.29633489224365,
+      "detail": "ruby, interpreter"
+    }
+  ],
+  "method": "optcarrot --benchmark: 180 frames of Lan Master, fps over the last 10, video checksum 59662 in every run. Median of 3 runs on one machine (Intel(R) Xeon(R) CPU E3-1275 v5 @ 3.60GHz), 2026-12-12. Playing with the limit off (turbo), the page itself runs 302 fps over 600 frames while drawing and reading input.",
+  "turbo_fps": 302.0235578338866
+}
