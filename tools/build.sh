@@ -1,6 +1,7 @@
 #!/bin/sh
 # Builds everything: build/carrot (native) and site/ (the page, carrot.wasm).
 #   tools/build.sh            T=/tmp/spinel-promo-optcarrot-web holds optcarrot and the wasm build tree
+#   MEM=64 tools/build.sh     wasm with -sMEMORY64=1 (64-bit Integer, optcarrot unchanged, slower) into site64/
 set -e
 P=$(cd "$(dirname "$0")/.." && pwd); cd "$P"
 T=${T:-/tmp/spinel-promo-optcarrot-web}; export T
@@ -13,10 +14,14 @@ git -C "$T/optcarrot" checkout -q $OC_REV
 ruby tools/pack.rb "$T/optcarrot" > build/carrot.rb
 "$SP/spinel" --int-overflow=wrap build/carrot.rb -c --no-line-map -o build/carrot.c
 gcc -O2 -w -DSP_INT_OVERFLOW_MODE_WRAP -I"$SP/lib" build/carrot.c native/stub.c "$SP/lib/libspinel_rt.a" -lm -lpthread -o build/carrot
-cp build/carrot.c "$T/carrot.c"
-SPINEL="$SP" tools/emrun.sh /p/tools/build-wasm.sh 2>&1 | grep -v -e INFO -e 'JSPI) is still experimental'
-cp "$T/site/carrot.js" "$T/site/carrot.wasm" site/
-cp web/* site/
-ruby -rjson -rzlib -rstringio -e 'w = File.binread("site/carrot.wasm"); gz = Zlib::GzipWriter.new(s = StringIO.new, 9); gz.write(w); gz.close
-  File.write("site/build.json", JSON.pretty_generate(wasm_bytes: w.size, wasm_gzip_bytes: s.string.size, spinel: `git -C #{ARGV[0]} rev-parse --short HEAD`.strip, ruby_lines_added: `git -C . diff --no-index --numstat /dev/null ruby/web_drivers.rb`.split[0].to_i) + "\n")' "$SP"
-cat site/build.json
+MEM=${MEM:-32}; SITE=site; [ "$MEM" = 64 ] && SITE=site64
+if [ "$MEM" = 32 ]; then ruby tools/pack.rb --int32 "$T/optcarrot" > build/carrot32.rb; else cp build/carrot.rb build/carrot64.rb; fi
+"$SP/spinel" --int-overflow=wrap build/carrot$MEM.rb -c --no-line-map -o "$T/carrot$MEM.c"
+mkdir -p $SITE
+SPINEL="$SP" tools/emrun.sh env MEM=$MEM C=/t/carrot$MEM.c OUT=/t/site$MEM /p/tools/build-wasm.sh 2>&1 | grep -v -e INFO -e 'JSPI) is still experimental'
+cp "$T/site$MEM/carrot.js" "$T/site$MEM/carrot.wasm" $SITE/
+cp web/* $SITE/
+cd $SITE
+ruby -rjson -rzlib -rstringio -e 'w = File.binread("carrot.wasm"); gz = Zlib::GzipWriter.new(s = StringIO.new, 9); gz.write(w); gz.close
+  File.write("build.json", JSON.pretty_generate(wasm_bytes: w.size, wasm_gzip_bytes: s.string.size, spinel: `git -C #{ARGV[0]} rev-parse --short HEAD`.strip, memory: ARGV[1].to_i) + "\n")' "$SP" "$MEM"
+cat build.json

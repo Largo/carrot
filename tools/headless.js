@@ -17,7 +17,7 @@ const path = require('path');
     const lines = [];
     return await new Promise((resolve) => {
       window.Module = {
-        arguments: args, print: (t) => { lines.push(t); console.log(t); }, printErr: (t) => { lines.push('ERR ' + t); console.log('ERR ' + t); },
+        arguments: args, print: (t) => { lines.push(t); console.log(t); clearTimeout(window.idle); window.idle = setTimeout(() => resolve(lines.concat(['(idle 3 s, done)'])), 3000); }, printErr: (t) => { lines.push('ERR ' + t); console.log('ERR ' + t); },
         onExit: (code) => resolve(lines.concat(['exit ' + code])),
         onAbort: (what) => resolve(lines.concat(['abort ' + what])),
       };

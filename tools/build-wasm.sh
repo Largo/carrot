@@ -5,7 +5,7 @@ SP=/sp; B=/t; MEM=${MEM:-64}; C=${C:-$B/carrot.c}; OUT=${OUT:-$B/site}
 EMFLAGS="-sSUPPORT_LONGJMP=wasm"; PTR=Number
 [ "$MEM" = 64 ] && EMFLAGS="$EMFLAGS -sMEMORY64=1" && PTR=BigInt
 INC="-I$SP/lib -I$SP/lib/regexp -I$SP/lib/regexp/shim"
-OPT="-O2 -ffp-contract=off -w $EMFLAGS"
+OPT="${COPT:--O2} -ffp-contract=off -w $EMFLAGS"
 [ -f $B/rt$MEM/rt.a ] || SPINEL=$SP B=$B/rt$MEM MEM=$MEM /p/tools/build-rt.sh
 O=$B/obj$MEM; mkdir -p $O $OUT
 sed "s/PTR(/$PTR(/" /p/wasm/pre.js > $O/pre.js
