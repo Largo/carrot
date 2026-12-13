@@ -2,8 +2,8 @@
 
 Spinel at ed262c0 (the RubyOS pin), Emscripten 4.0.23.
 
-Checked again on matz/spinel master 2105cef (2026-12-13): neither row below the
-palette is a Spinel bug. Both are documented: `docs/wasm.md` says Fiber is not
+Checked again on matz/spinel master 2105cef (2026-12-13): the Fiber and the wasm32 Integer rows
+are not Spinel bugs. Both are documented: `docs/wasm.md` says Fiber is not
 available on wasm, and `docs/int-overflow.md` says literals are sized for the C
 compiler Spinel is told about (`--cc`). The silent -1 came from this project's
 build, which generated the C for the 64-bit host and then compiled it with emcc.
