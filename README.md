@@ -56,8 +56,12 @@ The full diff against optcarrot's own `tools/pack-for-spinel.rb` output is
 **70 lines added (63 of them code), 6 removed.**
 
 - 1 line of the emulator: `FOREVER_CLOCK = 0xffffffff` becomes `0x3fffffff`.
-  Spinel's Integer is `intptr_t`, 32 bits on wasm32, so the old value would be
-  -1 and every "is an interrupt scheduled" comparison would flip (checksum 4096
+  Spinel's Integer is `intptr_t`, 32 bits on wasm32, so `0xffffffff` does not
+  fit. This build generates the C on the 64-bit host (`spinel -c`) and compiles
+  it with emcc afterwards, so Spinel classified the literal for 64 bits and it
+  wrapped to -1; with `--cc=emcc` Spinel sizes literals for the real target and
+  refuses it at compile time instead (docs/int-overflow.md). Either way the value
+  has to change: as -1, every "is an interrupt scheduled" comparison would flip (checksum 4096
   instead of 59662). A memory64 build (`MEM=64 tools/build.sh`) needs no change,
   but is 1.6x slower. Checksums of the wasm32 build match native at 180, 600
   and 3000 frames.
