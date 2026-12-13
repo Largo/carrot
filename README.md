@@ -12,6 +12,8 @@ The source is mame's `experiment/spinel` branch of optcarrot, which already
 adapted the emulator for Spinel (about 550 lines changed against master). The
 browser port adds about 70 lines on top of that branch.
 
+**Play it: https://largo.github.io/carrot/** (Chrome or Edge 137+, needs JSPI)
+
 ![the page](media/screenshot.png)
 
 Video (20 s, 10 s at 60 fps, then 10 s turbo): [media/carrot.mp4](media/carrot.mp4)
