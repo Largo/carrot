@@ -19,7 +19,7 @@ const site = process.env.SITE || path.join(__dirname, '../site');
   console.log('benchmark mode:', (await page.evaluate(() => window.carrotOutput)).join(' | '));
   await page.goto(url);
   await page.waitForTimeout(3000);
-  for (let i = 0; i < 3; i++) { await page.keyboard.press('Enter'); await page.waitForTimeout(1500); }
+  for (let i = 0; i < 3; i++) { await page.keyboard.press('Enter', { delay: 200 }); await page.waitForTimeout(1500); }
   await page.keyboard.down('ArrowRight'); await page.waitForTimeout(1500); await page.keyboard.up('ArrowRight');
   await page.waitForTimeout(1000);
   console.log('limited fps meter:', await page.textContent('#fps'), await page.textContent('#speed'));

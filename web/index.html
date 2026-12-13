@@ -40,7 +40,7 @@
 
   <section class="about">
     <h2>What changed for the browser</h2>
-    <p>One line of the emulator. optcarrot's own <code>tools/pack-for-spinel.rb</code> makes one Ruby file;
+    <p>The source is mame's <code>experiment/spinel</code> branch of optcarrot, already adapted for Spinel. On top of it: one line of the emulator. optcarrot's own <code>tools/pack-for-spinel.rb</code> makes one Ruby file;
     this build changes <code>FOREVER_CLOCK</code> from <code>0xffffffff</code> to <code>0x3fffffff</code>, because
     Spinel's Integer is 32 bits wide on wasm32 and the old value would read as -1. Everything else is added:
     a video driver and an input driver (63 lines of Ruby code, calling three C functions through Spinel's

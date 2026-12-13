@@ -24,5 +24,5 @@ cp web/* $SITE/
 [ "$MEM" = 32 ] && tools/ruby-diff.sh > docs/browser.diff 2>/dev/null && cp docs/browser.diff $SITE/ || true
 cd $SITE
 ruby -rjson -rzlib -rstringio -e 'w = File.binread("carrot.wasm"); gz = Zlib::GzipWriter.new(s = StringIO.new, 9); gz.write(w); gz.close
-  File.write("build.json", JSON.pretty_generate(wasm_bytes: w.size, wasm_gzip_bytes: s.string.size, spinel: `git -C #{ARGV[0]} rev-parse --short HEAD`.strip, memory: ARGV[1].to_i) + "\n")' "$SP" "$MEM"
+  File.write("build.json", JSON.pretty_generate(wasm_bytes: w.size, wasm_gzip_bytes: s.string.bytesize, spinel: `git -C #{ARGV[0]} rev-parse --short HEAD`.strip, memory: ARGV[1].to_i) + "\n")' "$SP" "$MEM"
 cat build.json

@@ -8,6 +8,10 @@ page plays *Lan Master* (the public-domain ROM that ships with optcarrot) at
 60 fps. It has no Ruby interpreter: the emulator is the compiled Ruby program.
 Untick "Limit to 60 fps" and it runs as fast as the tab allows, with a meter.
 
+The source is mame's `experiment/spinel` branch of optcarrot, which already
+adapted the emulator for Spinel (about 550 lines changed against master). The
+browser port adds about 70 lines on top of that branch.
+
 ![the page](media/screenshot.png)
 
 Video (20 s, 10 s at 60 fps, then 10 s turbo): [media/carrot.mp4](media/carrot.mp4)
@@ -37,7 +41,7 @@ in turbo, with the recorder taking CPU of its own.
 | `--benchmark` fps in Chromium | 413 | 265 |
 | turbo fps in the page | 302 | 194 |
 | carrot.wasm raw | 1,383,356 B (1351 KB) | 1,417,723 B |
-| carrot.wasm gzip -9 | 425,655 B (416 KB) | 449,740 B |
+| carrot.wasm gzip -9 | 442,770 B (432 KB) | 449,740 B |
 | optcarrot source changed | 1 line (`FOREVER_CLOCK`) | 0 lines |
 
 Not measured here: Firefox and Safari (no JSPI by default), audio (not built,
@@ -70,7 +74,7 @@ runtime refuses Fibers on Emscripten, so this uses RubyOS's recipe: the
 `SP_FIBER_STACK_MAP` define becomes `mmap` (tools/build-rt.sh), and
 [wasm/fiber_jspi.c](wasm/fiber_jspi.c) implements `makecontext`/`swapcontext`
 with JSPI, one suspendable wasm stack per Fiber. A resume+yield pair costs
-about 1.1 µs that way (0.23 µs native), so Fibers are about 1% of a frame.
+about 1.1 µs that way (about 0.12 µs native), so Fibers are about 1% of a frame.
 
 `carrot_present` ([wasm/web.c](wasm/web.c)) hands the frame to the page and,
 when it is the page's turn, awaits a promise through `EM_ASYNC_JS`: with the
