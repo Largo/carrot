@@ -79,13 +79,14 @@
       lastYield = performance.now();
       waited += lastYield - t0;
     },
-    carrotPad() { return keys | gamepads(); },
+    carrotPad() { const bits = keys | tapped | gamepads(); tapped = 0; return bits; },
   };
 
   // ---- input: bit n = Optcarrot::Pad constant n (A B SELECT START UP DOWN LEFT RIGHT)
   const KEYMAP = { KeyX: 0, KeyZ: 1, ShiftLeft: 2, ShiftRight: 2, Enter: 3, ArrowUp: 4, ArrowDown: 5, ArrowLeft: 6, ArrowRight: 7 };
   let keys = 0;
-  addEventListener('keydown', (e) => { if (e.code in KEYMAP) { keys |= 1 << KEYMAP[e.code]; e.preventDefault(); } });
+  let tapped = 0; // presses shorter than a frame still reach the game once
+  addEventListener('keydown', (e) => { if (e.code in KEYMAP) { keys |= 1 << KEYMAP[e.code]; tapped |= 1 << KEYMAP[e.code]; e.preventDefault(); } });
   addEventListener('keyup', (e) => { if (e.code in KEYMAP) { keys &= ~(1 << KEYMAP[e.code]); e.preventDefault(); } });
   addEventListener('blur', () => { keys = 0; });
   function gamepads() {
