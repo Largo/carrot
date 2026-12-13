@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carrot: optcarrot compiled by Spinel, in your browser</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Carrot</h1>
+  <p class="lede"><a href="https://github.com/mame/optcarrot">optcarrot</a>, the NES emulator in pure Ruby that
+  benchmarked Ruby 3x3, compiled ahead of time to C by <a href="https://github.com/matz/spinel">Spinel</a>
+  and then to WebAssembly. No Ruby interpreter in this page: the emulator <em>is</em> the Ruby program.</p>
+</header>
+<main>
+  <section class="player">
+    <div class="screen-wrap">
+      <canvas id="screen" width="256" height="240" aria-label="NES screen"></canvas>
+      <div id="status" class="status">Loading carrot.wasm ...</div>
+    </div>
+    <div class="hud">
+      <div class="meter"><span id="fps">0</span><small>frames / s</small></div>
+      <div class="meter"><span id="speed">0.00x</span><small>of a real NES</small></div>
+      <label class="toggle"><input type="checkbox" id="limit" checked> Limit to 60 fps</label>
+      <p class="hint">Uncheck it for turbo: the emulator runs as fast as this tab allows, and the meter shows the headroom.</p>
+      <p class="keys"><kbd>&larr;</kbd><kbd>&uarr;</kbd><kbd>&darr;</kbd><kbd>&rarr;</kbd> move,
+        <kbd>X</kbd> A, <kbd>Z</kbd> B, <kbd>Enter</kbd> Start, <kbd>Shift</kbd> Select. Gamepads work too.</p>
+      <p class="size">carrot.wasm: <span id="wasm-raw">?</span> raw, <span id="wasm-gz">?</span> gzip</p>
+    </div>
+  </section>
+
+  <section class="numbers">
+    <h2>optcarrot <code>--benchmark</code>, frames per second</h2>
+    <div class="legend"><span class="sw spinel"></span>Spinel (AOT to C)<span class="sw cruby"></span>CRuby 4.0</div>
+    <div id="chart" class="chart" role="img" aria-label="bar chart of frames per second"></div>
+    <table id="table" class="table"></table>
+    <p id="method" class="method"></p>
+  </section>
+
+  <section class="about">
+    <h2>What changed for the browser</h2>
+    <p>The source is mame's <code>experiment/spinel</code> branch of optcarrot, already adapted for Spinel. On top of it: one line of the emulator. optcarrot's own <code>tools/pack-for-spinel.rb</code> makes one Ruby file;
+    this build changes <code>FOREVER_CLOCK</code> from <code>0xffffffff</code> to <code>0x3fffffff</code>, because
+    Spinel's Integer is 32 bits wide on wasm32 and the old value would read as -1. Everything else is added:
+    a video driver and an input driver (63 lines of Ruby code, calling three C functions through Spinel's
+    <code>ffi_func</code>), which <code>Driver.load</code> now creates. The full diff is
+    <a href="browser.diff">browser.diff</a>.</p>
+    <p>The PPU still runs in a Ruby <code>Fiber</code>: on WebAssembly each Fiber is a stack that the engine
+    suspends with JSPI (JavaScript Promise Integration), as in <a href="https://largo.github.io/rubyos/">RubyOS</a>.
+    Each frame, the video driver writes 61,440 pixels and then waits for the display, again through JSPI,
+    so optcarrot's main loop stays the plain loop it is on the PC.</p>
+    <p>Prior art: <a href="https://kateinoigakukun.github.io/optcarrot.wasm/">optcarrot.wasm</a> by Yuta Saito
+    (2022) runs optcarrot on CRuby itself compiled to WebAssembly (ruby.wasm); this page has no interpreter.
+    <a href="https://sacckey.github.io/rubyboy/spinel/">Rubyboy</a>, sacckey's Game Boy emulator in Ruby,
+    has a Spinel-compiled WebAssembly build too. The game is <em>Lan Master</em>, the public-domain ROM
+    (PD2011 Shiru) that ships with optcarrot. Needs a browser with JSPI, such as Chrome or Edge 137 or newer.</p>
+  </section>
+</main>
+<script src="carrot.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
